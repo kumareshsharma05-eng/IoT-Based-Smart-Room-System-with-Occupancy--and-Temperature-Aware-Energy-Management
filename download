@@ -1,0 +1,21 @@
+# Secrets (Wi-Fi password, dashboard login, local IPs)
+secrets.h
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Downloaded model weights (ultralytics downloads yolov8n.pt automatically)
+*.pt
+
+# Build output / editors / OS
+build/
+.pio/
+.vscode/
+.idea/
+*.elf
+*.bin
+.DS_Store
+Thumbs.db
