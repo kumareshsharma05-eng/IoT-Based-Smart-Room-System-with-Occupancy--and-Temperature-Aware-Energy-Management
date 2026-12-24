@@ -12,9 +12,7 @@ fan and bulbs from **how many people are in the room** (camera, pretrained model
 - **Edge intelligence:** the ESP32-CAM streams video to a PC on the local network, where a pretrained YOLOv8n model counts people (no training needed). Only the count goes back to the ESP32.
 - **Three control modes:** by people count, by temperature, or manual from the dashboard (manual returns to auto after 30 minutes).
 - **Dashboard:** live temperature, people, fan, bulbs, estimated power and energy saving, Auto/Manual controls, CSV log download. Protected by a login.
-- **Time synchronization:** NTP (IST, UTC+5:30).
-- **Local data storage:** CSV log in flash (LittleFS) with size cap and rotation.
-- **Reliability:** all outputs OFF at boot, Wi-Fi reconnect, camera/PC offline fallback (assumes 1 person while the PIR sees motion), DHT11 range checks and averaging.
+
 
 ## Architecture
 
