@@ -6,7 +6,7 @@ fan and bulbs from **how many people are in the room** (camera, pretrained model
 
 > **Status:** work in progress. The individual parts (PIR + motor, DHT11 + relay, ESP32-CAM stream and the
 > person counter) were tested on hardware. The combined main firmware has not been verified end to end yet
-> (see [Known issues](#known-issues)).
+
 
 ## Features
 
@@ -38,28 +38,6 @@ flowchart LR
 There is **no data wire** between the ESP32 and the ESP32-CAM. The only wired link is the camera's
 5 V power, switched by the 1-channel relay (GPIO 33). Video and the people count travel over Wi-Fi.
 
-## Algorithm
-
-```mermaid
-flowchart TD
-  A(["Power on or PIR wake-up"]) --> B{"Woke by PIR?"}
-  B -- No --> C["Cold boot: all OFF, PIR ignored 30 s"]
-  B -- Yes --> D["Bulb 1 ON at once"]
-  C --> E["Wi-Fi, clock, dashboard"]
-  D --> E
-  E --> F["Read PIR and DHT11"]
-  F --> G{"Manual mode?"}
-  G -- Yes --> H["Fan and bulbs from dashboard"]
-  G -- No --> I{"Motion in last 60 s?"}
-  I -- Yes --> J["Set outputs: people from camera round, fan = max of people and temperature levels, bulbs follow people"]
-  I -- No --> K["Room empty: fan, bulbs, camera OFF"]
-  K --> L{"PIR LOW?"}
-  L -- Yes --> M(["Deep sleep, wake on PIR HIGH"])
-  L -- No --> F
-  H --> N["Log and energy estimate"]
-  J --> N
-  N --> F
-```
 
 **Camera round (every 60 s while occupied):** camera relay ON, wait up to 40 s for the stream and PC counter, take 5 readings and use the median, camera relay OFF. If the camera or PC is offline the system assumes 1 person.
 
@@ -96,29 +74,17 @@ Final fan level = the higher of the two, and always off when the room is empty. 
 
 Pin assignments are in [docs/PIN_MAP.md](docs/PIN_MAP.md).
 
-![Dot board layout](docs/images/smart_room_dot_board_layout.png)
-
-### Safety
-
-The bulbs run on **mains voltage**. Only the relay modules touch mains. Keep all mains wiring inside an
-insulated enclosure, switch only the live (phase) wire, never touch wiring while it is plugged in, and
-rehearse with a low-voltage lamp (12 V) first. This board carries low voltage only.
-
 ## Repository layout
 
 ```
 firmware/
   smart_room_system/        main ESP32 firmware (PIR, DHT11, motor, relays, dashboard)
   esp32cam_stream/          ESP32-CAM MJPEG stream (falls back to RGB565 if no JPEG sensor)
-  tests/
-    smart_room_component_test/   PIR + motor driver + DC motor
-    smart_room_all_in_one_test/  DHT11 + PIR + motor + relay bulb
-    smart_room_output_test/      each relay and the fan one at a time (diagnose relay polarity)
 pc_counter/
   person_counter.py         YOLOv8n person counter + live view, serves /count
 docs/
   PIN_MAP.md
-  images/                   block diagram, dot board layout
+  images/                   block diagram
 ```
 
 ## Quick start
@@ -145,34 +111,6 @@ The first run downloads `yolov8n.pt` automatically. Allow port 5000 through your
 When the ESP32 connects to Wi-Fi, Serial Monitor prints `Dashboard: http://<ip>/`. Open it on any device on the
 same network (or `http://smartroom.local/`) and log in. The ESP32 is unreachable while it sleeps; trigger the PIR to wake it.
 
-## Settings worth knowing
-
-All are constants near the top of `firmware/smart_room_system/smart_room_system.ino`:
-
-| Setting | Meaning |
-|---|---|
-| `NO_MOTION_TIMEOUT_MS` | Time without motion before sleeping (60 s for testing, 5 min for real use) |
-| `RELAY_ACTIVE_LOW` | `true` if relays switch on with LOW (most modules) |
-| `RELAY_OPEN_DRAIN` | `true` releases the pin for OFF; fixes 5 V relay modules that stay on when driven with 3.3 V |
-| `CAM_PWR_ACTIVE_HIGH`, `CAM_SWITCH_ENABLED` | Polarity of the camera power switch, or disable it |
-| `CAM_KEEP_ON` | Keep the camera powered while occupied (for demos and the live view) |
-| `BULB_PINS` | Relay channels for bulbs; add pins for more bulbs |
-| `T_LOW`, `T_MID`, `T_HIGH`, `DUTY_*` | Temperature bands and fan PWM duty |
-| `BULB_W`, `FAN_W`, `CAM_W`, `ESP_W` | Wattages used for the energy estimate |
-
-## Troubleshooting
-
-- **Relays or motor ON at power-up:** upload `tests/smart_room_output_test` and check each output. Press `o` for open-drain mode and `p` to flip polarity. If relays are ON even with a blank sketch, the cause is wiring or the relay module (high-level trigger jumper, or a path to 5 V on the input lines), not the firmware.
-- **Camera relay turns off by itself:** by design it switches off after each counting round and on a 40 s boot timeout. Set `CAM_KEEP_ON = true` to keep it on while occupied.
-- **PIR triggers too easily:** use the two trimmer pots (sensitivity and time delay), set the jumper to H, and keep the PIR away from fan airflow and heat. Wait 30-60 s after power-up.
-- **ESP32-CAM `0x106` / "JPEG not supported":** the board has a non-OV2640 sensor; the sketch falls back to RGB565 with software JPEG.
-- **Dashboard or counter unreachable:** the ESP32, camera and PC must be on the same network, and some campus or guest Wi-Fi blocks device-to-device traffic. A phone hotspot is a simple workaround.
-
-## Known issues
-
-- On one hardware build the relay modules switched on as soon as the ESP32 was powered, even with an empty sketch, which points to the relay input wiring or module trigger type rather than the firmware. Diagnosis steps are in Troubleshooting.
-- Dashboard login uses plain HTTP with basic authentication, so keep it on a trusted local network.
-- Not implemented yet: cloud MQTT with TLS, Wi-Fi provisioning portal, OTA updates, hardware watchdog.
 
 ## License
 
