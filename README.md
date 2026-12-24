@@ -4,9 +4,6 @@ An ESP32-based smart room that stays in **deep sleep until a PIR sensor sees mot
 fan and bulbs from **how many people are in the room** (camera, pretrained model), the **room temperature**
 (DHT11) and **manual commands** from a web dashboard. It estimates the energy used and logs data locally.
 
-> **Status:** work in progress. The individual parts (PIR + motor, DHT11 + relay, ESP32-CAM stream and the
-> person counter) were tested on hardware. The combined main firmware has not been verified end to end yet
-
 
 ## Features
 
