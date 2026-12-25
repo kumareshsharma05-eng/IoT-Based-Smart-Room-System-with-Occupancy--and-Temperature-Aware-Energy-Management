@@ -107,6 +107,4 @@ When the ESP32 connects to Wi-Fi, Serial Monitor prints `Dashboard: http://<ip>/
 same network (or `http://smartroom.local/`) and log in. The ESP32 is unreachable while it sleeps; trigger the PIR to wake it.
 
 
-## License
 
-MIT. See [LICENSE](LICENSE) and replace `<YOUR NAME>` with your name.
