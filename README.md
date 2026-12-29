@@ -65,7 +65,6 @@ Final fan level = the higher of the two, and always off when the room is empty. 
 | L298N-type motor driver + DC motor | Fan |
 | LED bulbs and bulb holders | Lighting |
 | 5 V supply, 2 A or more | Power |
-| Dot board, headers, wire | Assembly (see `docs/images/smart_room_dot_board_layout.png`) |
 
 Pin assignments are in [docs/PIN_MAP.md](docs/PIN_MAP.md).
 
